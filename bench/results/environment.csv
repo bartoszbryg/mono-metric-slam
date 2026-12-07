@@ -1,0 +1,15 @@
+item,value
+os,Linux x86_64
+python,3.10.12
+device,cuda
+gpu,NVIDIA L40S
+driver,565.57.01
+gpu_memory,46068 MiB
+cuda_version_nvidia_smi,12.7
+torch,2.14.1+cu126
+transformers,5.20.2
+ultralytics,8.4.230
+cuvslam,17.0.1+cu12
+evo,1.38.0
+opencv-python-headless,5.1.0.95
+numpy,2.2.6

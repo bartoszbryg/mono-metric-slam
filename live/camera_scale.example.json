@@ -1,0 +1,32 @@
+{
+  "camera:0": {
+    "640x480@392": {
+      "scale": 0.5,
+      "offset": 0.2,
+      "true_m": [
+        1.0,
+        3.0
+      ],
+      "predicted_m": [
+        1.6,
+        5.6
+      ],
+      "model": "depth-anything/Depth-Anything-V2-Metric-Indoor-Small-hf",
+      "saved": "2026-01-01 12:00:00"
+    }
+  },
+  "url:camera.example/stream": {
+    "640x360@392": {
+      "scale": 0.8,
+      "offset": 0.0,
+      "true_m": [
+        2.0
+      ],
+      "predicted_m": [
+        2.5
+      ],
+      "model": "depth-anything/Depth-Anything-V2-Metric-Indoor-Small-hf",
+      "saved": "2026-01-01 12:00:00"
+    }
+  }
+}

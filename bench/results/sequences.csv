@@ -1,0 +1,4 @@
+sequence,rgb_depth_pairs,pairs_with_ground_truth,duration_s,sampled_frames,fx,fy,cx,cy,depth_factor
+fr1_xyz,792,790,26.5721,80,517.3,516.5,318.6,255.3,5000
+fr3_walking_xyz,827,826,28.8242,83,535.4,539.2,320.1,247.6,5000
+fr3_sitting_xyz,1219,1216,42.5639,122,535.4,539.2,320.1,247.6,5000

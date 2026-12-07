@@ -1,0 +1,62 @@
+# caches
+__pycache__/
+*.pyc
+.pytest_cache/
+.cache/
+*.log
+
+# environments
+.venv/
+venv/
+env/
+envs/
+
+# data, recordings and camera pictures: these can show people
+data/
+recordings/
+my_walks/
+calibration_photos/
+
+# output folders
+runs/
+work/
+output/
+outputs/
+*.npy
+*.npz
+
+# images and videos
+*.jpg
+*.jpeg
+*.png
+*.bmp
+*.gif
+*.webp
+*.tif
+*.tiff
+*.heic
+*.mp4
+*.avi
+*.mkv
+*.mov
+*.webm
+*.m4v
+*.bag
+*.db3
+*.mcap
+# the benchmark figures, made from a public dataset, are the exception
+!/bench/results/*.png
+
+# model weights
+weights/
+*.pt
+*.pth
+*.onnx
+*.engine
+*.safetensors
+*.ckpt
+
+# per-camera calibration results (camera_scale.example.json is kept)
+camera_scale.json
+camera_scale.tmp
+camera.yaml
