@@ -9,6 +9,10 @@ cuVSLAM tracks the camera with it.
 *Camera paths on three TUM RGB-D sequences. Black is ground truth. Each coloured line is the middle one of 11 runs by error. Top:
 metric, no scaling. Bottom: after correcting the scale, which is the only fair view of the mono mode.*
 
+![Live demo on a TUM RGB-D recording: camera image with the distance to a person, and the predicted depth in metres](docs/live_demo.png)
+
+Live demo on a TUM RGB-D recording (CC BY 4.0), not calibrated, 12.9 fps on an NVIDIA GeForce GTX 1650.
+
 ## Results
 
 Sequences are in the order fr1_xyz / fr3_sitting_xyz / fr3_walking_xyz. In the first two, the scene is still or people are

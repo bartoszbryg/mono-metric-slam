@@ -60,3 +60,4 @@ weights/
 camera_scale.json
 camera_scale.tmp
 camera.yaml
+!docs/live_demo.png
