@@ -1,4 +1,4 @@
-"""WSL side: receive camera frames, estimate metric depth, find people and serve the result as a web page."""
+"""Receive camera frames, estimate metric depth, find people and serve the result as a web page."""
 import argparse
 import json
 import signal
@@ -338,7 +338,7 @@ def loop(a, depth_model, yolo, frames, output, status, calib, recorder, panel, s
         if clock[-1] - t0 >= 5:
             ms = dict(zip(STAGES, (round(v, 1) for v in (spent / n * 1000).tolist())))
             rate = n / (clock[-1] - t0)
-            age = (clock[-1] - received) * 1000  # since arrival: the Windows and WSL clocks drift apart
+            age = (clock[-1] - received) * 1000  # since arrival: the sender's clock can differ
             status.update(fps=round(rate, 2), ms=ms, arrival_to_output_ms=round(age), people=len(people), source=source, frame=[w, h])
             print(f"{rate:.1f} fps | " + ", ".join(f"{k} {v:.0f}" for k, v in ms.items())
                   + f" ms | arrival to output {age:.0f} ms | people {len(people)}", flush=True)

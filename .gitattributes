@@ -1,2 +1,2 @@
-# bash needs LF, also in a Windows checkout
+# bash needs LF line endings
 *.sh text eol=lf

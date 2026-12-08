@@ -3,48 +3,46 @@
 A normal camera goes in; a web page shows the picture, an estimated depth image in metres and the distance to each person.
 `live_map.py` adds an **experimental** top-down map.
 
-Windows captures the frames (`camera_sender.py`) because WSL cannot see the camera. WSL runs the models
-(`live_depth_viewer.py`) and serves the page at http://localhost:8250.
+`camera_sender.py` reads the camera and sends the frames to `live_depth_viewer.py`, which runs the models and serves the page at
+http://localhost:8250. Both run on the same machine.
 
 - Depth: `depth-anything/Depth-Anything-V2-Metric-Indoor-Small-hf`, fp32
 - People: YOLOv8n
 
+## Install
+
+Needs Linux with an NVIDIA GPU and Python 3.10 to 3.13 (tested with 3.10). From this folder, one environment for everything:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+The map also needs cuVSLAM, see [Experimental: the map](#experimental-the-map).
+
 ## Start
 
-Double-click `start_demo.bat`, or from this folder:
-
-```
-start_demo.bat                        depth viewer, camera 0
-start_demo.bat depth --source 1       everything after the mode goes to camera_sender.py
-start_demo.bat map                    with the experimental map
-```
-
-Extra viewer flags go in a variable: `set VIEWER_ARGS=--record`, then start the `.bat` from the same window.
-
-It expects the environments in `..\..\envs`, which is an `envs` folder next to the repo, and the WSL distribution
-`Ubuntu-22.04`. Set `ENVS` or `DISTRO` first if yours differ. The environments are not included. These versions were used:
-
-| Environment | Where | Content |
-|---|---|---|
-| `win_cam` | Windows | Python 3.12, opencv-python 5.1.0.95, numpy 2.5.5 |
-| `mono_eval_depth` | WSL | Python 3.10, torch 2.7.1+cu126, transformers 5.20.2, ultralytics 8.4.230, opencv-python-headless 5.1.0.95, numpy 2.2.6. For the map also PyYAML 6.0.4 and cuVSLAM 17.0.1+cu12 |
-| `mono_eval/env.sh` | WSL, map only | A script that adds the `lib` folders of the CUDA pip packages (`nvidia/cublas`, `cusolver`, `cusparse`, `nvjitlink`) to `LD_LIBRARY_PATH` |
-
-To start the two sides by hand, open this folder twice.
-
-WSL:
-
-```
-../../envs/mono_eval_depth/bin/python live_depth_viewer.py
+```bash
+./start_demo.sh                        # depth viewer, camera 0 (/dev/video0)
+./start_demo.sh --source 1             # arguments go to camera_sender.py
+./start_demo.sh --source video.mp4     # a recording instead of a camera
+./start_demo.sh map                    # with the experimental map
+VIEWER_ARGS="--record" ./start_demo.sh # extra viewer flags
 ```
 
-Windows:
+Ctrl+C stops both scripts. They also stop when the camera cannot be opened or a recording ends; `--loop` repeats it. The script uses
+`.venv` in this folder, or `python3` if there is none; set `PYTHON` to use another one. The first start downloads the models.
 
-```
-..\..\envs\win_cam\Scripts\python.exe camera_sender.py
+To start them by hand, use two terminals with the environment active, the viewer first:
+
+```bash
+python live_depth_viewer.py
 ```
 
-The first start after a reboot can take about two minutes. Stop with Ctrl+C, the sender first and then the viewer.
+```bash
+python camera_sender.py
+```
 
 ## What the page shows
 
@@ -89,16 +87,16 @@ recordings.
 1. Print a checkerboard with 9x6 **inner** corners (10x7 squares), glue it to something flat and measure one square in mm.
 2. Stop the demo, because only one program can use the camera. Then:
 
-   ```
-   ..\..\envs\win_cam\Scripts\python.exe camera_sender.py --photos
+   ```bash
+   python camera_sender.py --photos
    ```
 
 3. Press Space for each photo and Q to finish. Take about 20: the whole board visible every time, at different distances, in
    every corner of the picture, and tilted up to about 45 degrees left, right, up and down. Hold still to avoid blur.
 4. Compute, here for 25 mm squares:
 
-   ```
-   ..\..\envs\win_cam\Scripts\python.exe calibrate_camera.py 25
+   ```bash
+   python calibrate_camera.py 25
    ```
 
 It prints the reprojection error and writes `camera.yaml`. Below 0.5 px is good; above 1 px, delete the photos it marks or
@@ -154,7 +152,7 @@ Only processed frames are saved, about 250 MB per minute at 12 fps. Recording st
 
 ## Measured speed
 
-NVIDIA GeForce GTX 1650, 4 GB, driver 561.09, PyTorch 2.7.1 with CUDA 12.6, WSL2 Ubuntu 22.04, fp32, 640x480 input, no power
+NVIDIA GeForce GTX 1650, 4 GB, driver 561.09, PyTorch 2.7.1 with CUDA 12.6, Ubuntu 22.04, fp32, 640x480 input, no power
 saving. Ranges leave out the first reading after start.
 
 | Version | Recording | Live camera |
@@ -187,12 +185,23 @@ Tested on 67 frames of the TUM RGB-D sequence `freiburg3_walking_xyz`, against i
 
 ## Experimental: the map
 
-`live_map.py` feeds the predicted depth and `camera.yaml` into cuVSLAM 17.0.1 in RGBD mode. Started by hand, it needs the
-cuVSLAM environment first:
+`live_map.py` feeds the predicted depth and `camera.yaml` into cuVSLAM 17.0.1 in RGBD mode. Install cuVSLAM into the same
+environment, here for Python 3.10:
 
+```bash
+pip install "https://github.com/nvidia-isaac/cuVSLAM/releases/download/v17.0.1/cuvslam-17.0.1%2Bcu12-cp310-cp310-manylinux_2_35_x86_64.whl"
 ```
-source ../../envs/mono_eval/env.sh
-../../envs/mono_eval_depth/bin/python live_map.py
+
+For Python 3.12 or newer with glibc 2.39 or newer (Ubuntu 24.04), replace `cp310-cp310-manylinux_2_35` with
+`cp312-abi3-manylinux_2_39`. This one was not tested with the live demo.
+
+`./start_demo.sh map` then starts it. It needs `camera.yaml`; without one, use `VIEWER_ARGS="--hfov 70" ./start_demo.sh map`. Started by
+hand, cuVSLAM has to be told where pip put the CUDA libraries:
+
+```bash
+N="$(python -c 'import nvidia; print(nvidia.__path__[0])')"
+export LD_LIBRARY_PATH="$N/cublas/lib:$N/cusolver/lib:$N/cusparse/lib:$N/nvjitlink/lib"
+python live_map.py
 ```
 
 **It runs, but do not rely on the path.** Tested on `freiburg3_walking_xyz` at 10 fps with the dataset's own intrinsics and a
@@ -217,8 +226,8 @@ scale fitted to its Kinect depth:
 - For comparison, assuming the camera never moved gives 30 cm: it stays within about 1 m in this recording. The path came out
   about 30% too long (8.4-9.8 m against 6.5 m).
 - No setting was clearly more accurate. The default is the one that never triggered the guard.
-- Not tested: walking through rooms, a real `camera.yaml`, loop closure. `live_map.py` was run by hand; `start_demo.bat map`
-  opened the page, but no frames arrived because port 8251 was stuck (see Problems), and it was not retried.
+- Not tested: walking through rooms, a real `camera.yaml`, loop closure. `start_demo.sh map` was only checked to
+  run, on the recording played at 10 fps with `--hfov 62`: it kept up at about 10 fps.
 
 The map assumes the camera starts level. Zero is where it started.
 
@@ -226,16 +235,23 @@ The map assumes the camera starts level. Zero is where it started.
 
 | Symptom | Try |
 |---|---|
-| `cannot open camera` | Close other programs using it; check Windows Settings > Privacy & security > Camera; run `--list` |
+| `cannot open camera` | Close other programs using it; run `python camera_sender.py --list`; check that your user may read `/dev/video0` (on Ubuntu: `sudo usermod -aG video $USER`, then log in again) |
 | Page says "waiting for camera_sender.py" | Start the sender, or check that its `--port` matches the viewer's `--frame-port` |
-| Sender repeats "connected", then "timed out" | The Windows-to-WSL forwarding of that port is stuck. Use another one: viewer `--frame-port 8252`, sender `--port 8252`. With the `.bat`: `set VIEWER_ARGS=--frame-port 8252`, then `start_demo.bat depth --port 8252`. `wsl --shutdown` should also clear it, but stops everything in WSL |
-| `cannot use ports` | Another viewer is running, or choose other ports |
-| `cannot load cuVSLAM` | Run `source env.sh` first |
+| `cannot use ports` or `Port 8250 is already in use` | Stop the other viewer, or choose other ports: `VIEWER_ARGS="--port 8260 --frame-port 8252" ./start_demo.sh --port 8252` |
+| `cannot load cuVSLAM` | Install it and set `LD_LIBRARY_PATH` as in [Experimental: the map](#experimental-the-map) |
 
 ## Tests
 
-In WSL, from this folder. They need no camera or GPU:
+From this folder, with the environment active. They need no camera or GPU:
 
+```bash
+python -m unittest discover -s tests
 ```
-../../envs/mono_eval_depth/bin/python -m unittest discover -s tests
-```
+
+## Windows with WSL
+
+WSL cannot open a webcam, so `camera_sender.py` runs in Windows Python and the viewer in WSL. `start_demo.bat` does both and takes the
+same arguments as `start_demo.sh`. It expects an `envs` folder next to the repo (or set `ENVS`) with the environments `win_cam` (Windows,
+opencv-python and numpy) and `mono_eval_depth` (WSL, `requirements.txt`), and for the map a script `mono_eval/env.sh` that sets
+`LD_LIBRARY_PATH` as above. Set `DISTRO` if yours is not `Ubuntu-22.04`. If the sender repeats "connected" and "timed out", change the port:
+`set VIEWER_ARGS=--frame-port 8252`, then `start_demo.bat depth --port 8252`. The speeds above were measured in WSL2.

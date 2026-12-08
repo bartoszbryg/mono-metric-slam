@@ -1,4 +1,4 @@
-"""Windows side: send camera, video or image-folder frames to the viewer as JPEGs.
+"""Send camera, video or image-folder frames to the viewer as JPEGs.
 
 Packet: uint32 length, float64 unix time, payload. The first packet of a connection has time -1 and a JSON
 payload describing the source; every later packet is one JPEG.
@@ -74,8 +74,7 @@ class Source(threading.Thread):
                 raise SystemExit(f"no images in {value}")
         self.cap = None if kind == "folder" else self.open()
         if self.cap is not None and not self.cap.isOpened():
-            hint = (": is another app using it, or is camera access off in Windows Settings > Privacy & security "
-                    "> Camera? Try --list" if kind == "camera" else "")
+            hint = ": is another program using it, or is access to it blocked? Try --list" if kind == "camera" else ""
             raise SystemExit(f"cannot open {kind} {value if kind != 'url' else '(address not shown)'}{hint}")
         self.cond = threading.Condition()
         self.item, self.ended = None, None

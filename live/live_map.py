@@ -176,7 +176,7 @@ class MapPanel:
 
 def main():
     import live_depth_viewer as viewer
-    ap = argparse.ArgumentParser(description="Depth viewer with a top-down map. Run 'source env.sh' from the cuVSLAM environment first.")
+    ap = argparse.ArgumentParser(description="Depth viewer with a top-down map. Needs cuVSLAM, see README_live.md.")
     viewer.add_arguments(ap)
     ap.add_argument("--camera-yaml", type=Path, default=HERE / "camera.yaml", help="intrinsics from calibrate_camera.py")
     ap.add_argument("--hfov", type=float, metavar="DEG", help="no camera.yaml yet: guess the intrinsics from the horizontal field of view")
@@ -188,7 +188,7 @@ def main():
     try:
         import cuvslam  # noqa: F401
     except ImportError as e:
-        raise SystemExit(f"cannot load cuVSLAM ({e}); run 'source env.sh' from its environment first")
+        raise SystemExit(f"cannot load cuVSLAM ({e}); see the map section in README_live.md")
 
     def make_tracker(w, h):
         K, dist = camera_from_fov(a.hfov, w, h) if a.hfov else load_camera(a.camera_yaml, w, h)

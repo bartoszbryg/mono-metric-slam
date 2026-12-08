@@ -38,12 +38,14 @@ Sources: the L40S rows come from `depth_summary.csv`, `person_by_bin.csv` and `t
 
 ## Run the live demo
 
-Needs Windows with WSL2, an NVIDIA GPU and a camera. Windows reads the camera and WSL runs the models. Set up the environments
-listed in [live/README_live.md](live/README_live.md), then:
+Needs Linux with an NVIDIA GPU and a camera.
 
-```
+```bash
 cd live
-start_demo.bat
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+./start_demo.sh
 ```
 
 The page opens at http://localhost:8250. Calibrate before trusting any distance; the page has a button for it.
@@ -72,10 +74,11 @@ method and all results.
 
 ```
 live/                  live demo
-  start_demo.bat         starts both sides
-  camera_sender.py       Windows: reads the camera, video, image folder or stream and sends frames
-  live_depth_viewer.py   WSL: depth, people and the web page
-  live_map.py            WSL: the same plus the experimental cuVSLAM map
+  start_demo.sh          starts the viewer and the camera sender
+  requirements.txt       Python packages for the live demo
+  camera_sender.py       reads the camera, video, image folder or stream and sends frames
+  live_depth_viewer.py   depth, people and the web page
+  live_map.py            the same plus the experimental cuVSLAM map
   depth_calibration.py   distance calibration
   calibrate_camera.py    camera intrinsics from checkerboard photos
   recorder.py            saves sessions, only outside the repo
